@@ -22,8 +22,8 @@ import (
 // Some blocks (like rangedel) never use compression; this is at the
 // discretion of the sstable or blob file writer.
 //
-// Note that MinLZ is only supported with table formats v6+. Older formats
-// fall back to Snappy.
+// Note that MinLZ is only supported with table formats v6+, and LZ4 with table
+// formats v9+. Older formats fall back to Snappy.
 type CompressionProfile struct {
 	Name string
 
@@ -82,11 +82,20 @@ func (p *CompressionProfile) UsesMinLZ() bool {
 		p.OtherBlocks.Algorithm == compression.MinLZ
 }
 
+// UsesLz4 returns true if the profile uses the LZ4 compression algorithm (for
+// any block kind).
+func (p *CompressionProfile) UsesLz4() bool {
+	return p.DataBlocks.Algorithm == compression.Lz4 ||
+		p.ValueBlocks.Algorithm == compression.Lz4 ||
+		p.OtherBlocks.Algorithm == compression.Lz4
+}
+
 var (
 	NoCompression     = simpleCompressionProfile("NoCompression", compression.NoCompression)
 	SnappyCompression = simpleCompressionProfile("Snappy", compression.SnappySetting)
 	ZstdCompression   = simpleCompressionProfile("ZSTD", compression.ZstdLevel3)
 	MinLZCompression  = simpleCompressionProfile("MinLZ", compression.MinLZFastest)
+	Lz4Compression    = simpleCompressionProfile("LZ4", compression.Lz4Fastest)
 
 	// DefaultCompression is a legacy profile that uses Snappy.
 	DefaultCompression = SnappyCompression
@@ -228,6 +237,8 @@ func (i CompressionIndicator) Algorithm() compression.Algorithm {
 		return compression.Zstd
 	case MinLZCompressionIndicator:
 		return compression.MinLZ
+	case Lz4CompressionIndicator:
+		return compression.Lz4
 	default:
 		panic(errors.AssertionFailedf("Invalid compression type."))
 	}
@@ -243,6 +254,8 @@ func compressionIndicatorFromAlgorithm(algo compression.Algorithm) CompressionIn
 		return ZstdCompressionIndicator
 	case compression.MinLZ:
 		return MinLZCompressionIndicator
+	case compression.Lz4:
+		return Lz4CompressionIndicator
 	default:
 		panic(errors.AssertionFailedf("invalid algorithm"))
 	}

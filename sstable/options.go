@@ -129,7 +129,10 @@ var (
 	ZstdCompression    = block.ZstdCompression
 	// MinLZCompression is only supported with table formats v6+. Older formats
 	// fall back to snappy.
-	MinLZCompression    = block.MinLZCompression
+	MinLZCompression = block.MinLZCompression
+	// Lz4Compression is only supported with table formats v9+. Older formats
+	// fall back to snappy.
+	Lz4Compression      = block.Lz4Compression
 	FastestCompression  = block.FastestCompression
 	FastCompression     = block.FastCompression
 	BalancedCompression = block.BalancedCompression
@@ -387,6 +390,10 @@ func (o WriterOptions) ensureDefaults() WriterOptions {
 func tableFormatSupportsCompressionProfile(tf TableFormat, profile *CompressionProfile) bool {
 	// MinLZ is only supported in TableFormatPebblev6 and higher.
 	if tf < TableFormatPebblev6 && profile.UsesMinLZ() {
+		return false
+	}
+	// LZ4 is only supported in TableFormatPebblev9 and higher.
+	if tf < TableFormatPebblev9 && profile.UsesLz4() {
 		return false
 	}
 	return true

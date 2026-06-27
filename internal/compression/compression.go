@@ -24,6 +24,7 @@ const (
 	Snappy
 	MinLZ
 	Zstd
+	Lz4
 
 	NumAlgorithms
 
@@ -42,6 +43,8 @@ func (a Algorithm) String() string {
 		return "ZSTD"
 	case MinLZ:
 		return "MinLZ"
+	case Lz4:
+		return "LZ4"
 	case Unknown:
 		return "unknown"
 	default:
@@ -91,6 +94,7 @@ var (
 	SnappySetting = makePreset(Snappy, 0)
 	MinLZFastest  = makePreset(MinLZ, minlz.LevelFastest)
 	MinLZBalanced = makePreset(MinLZ, minlz.LevelBalanced)
+	Lz4Fastest    = makePreset(Lz4, 0)
 	ZstdLevel1    = makePreset(Zstd, 1)
 	ZstdLevel3    = makePreset(Zstd, 3)
 	ZstdLevel5    = makePreset(Zstd, 5)
@@ -119,6 +123,8 @@ func GetCompressor(s Setting) Compressor {
 		return getZstdCompressor(int(s.Level))
 	case MinLZ:
 		return getMinlzCompressor(int(s.Level))
+	case Lz4:
+		return getLz4Compressor()
 	default:
 		panic(errors.AssertionFailedf("Invalid compression type."))
 	}
@@ -152,6 +158,8 @@ func GetDecompressor(a Algorithm) Decompressor {
 		return getZstdDecompressor()
 	case MinLZ:
 		return minlzDecompressor{}
+	case Lz4:
+		return lz4Decompressor{}
 	default:
 		panic(errors.AssertionFailedf("Invalid compression type."))
 	}

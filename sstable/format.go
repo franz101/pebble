@@ -60,6 +60,10 @@ const (
 	//  - support for tiering metadata (spanID, key).
 	TableFormatPebblev8
 
+	// TableFormatPebblev9 adds:
+	//  - LZ4 compression support.
+	TableFormatPebblev9
+
 	NumTableFormats
 
 	TableFormatMax = NumTableFormats - 1
@@ -81,6 +85,7 @@ var footerSizes [NumTableFormats]int = [NumTableFormats]int{
 	TableFormatPebblev6:  checkedPebbleDBFooterLen,
 	TableFormatPebblev7:  pebbleDBv7FooterLen,
 	TableFormatPebblev8:  pebbleDBv7FooterLen,
+	TableFormatPebblev9:  pebbleDBv7FooterLen,
 }
 
 // TableFormatPebblev4, in addition to DELSIZED, introduces the use of
@@ -286,6 +291,8 @@ func parseTableFormat(magic []byte, version uint32) (TableFormat, error) {
 			return TableFormatPebblev7, nil
 		case 8:
 			return TableFormatPebblev8, nil
+		case 9:
+			return TableFormatPebblev9, nil
 		default:
 			return TableFormatUnspecified, base.CorruptionErrorf(
 				"(unsupported pebble format version %d)", errors.Safe(version))
@@ -350,6 +357,8 @@ func (f TableFormat) AsTuple() (string, uint32) {
 		return pebbleDBMagic, 7
 	case TableFormatPebblev8:
 		return pebbleDBMagic, 8
+	case TableFormatPebblev9:
+		return pebbleDBMagic, 9
 	default:
 		panic(errors.AssertionFailedf("sstable: unknown table format version tuple"))
 	}
@@ -380,6 +389,8 @@ func (f TableFormat) String() string {
 		return "(Pebble,v7)"
 	case TableFormatPebblev8:
 		return "(Pebble,v8)"
+	case TableFormatPebblev9:
+		return "(Pebble,v9)"
 	default:
 		panic(errors.AssertionFailedf("sstable: unknown table format version tuple"))
 	}

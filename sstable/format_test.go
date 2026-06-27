@@ -83,6 +83,12 @@ func TestTableFormat_RoundTrip(t *testing.T) {
 			version: 8,
 			want:    TableFormatPebblev8,
 		},
+		{
+			name:    "PebbleDBv9",
+			magic:   pebbleDBMagic,
+			version: 9,
+			want:    TableFormatPebblev9,
+		},
 		// Invalid cases.
 		{
 			name:    "Invalid RocksDB version",
@@ -93,8 +99,8 @@ func TestTableFormat_RoundTrip(t *testing.T) {
 		{
 			name:    "Invalid PebbleDB version",
 			magic:   pebbleDBMagic,
-			version: 9,
-			wantErr: "pebble/table: invalid table 000001: (unsupported pebble format version 9)",
+			version: 10,
+			wantErr: "pebble/table: invalid table 000001: (unsupported pebble format version 10)",
 		},
 		{
 			name:    "Unknown magic string",
