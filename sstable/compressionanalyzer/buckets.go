@@ -114,6 +114,13 @@ var Profiles = [...]*block.CompressionProfile{
 		MinReductionPercent: 0,
 	},
 	{
+		Name:                "LZ4",
+		DataBlocks:          block.SimpleCompressionSetting(compression.Lz4Fastest),
+		ValueBlocks:         block.SimpleCompressionSetting(compression.Lz4Fastest),
+		OtherBlocks:         compression.Lz4Fastest,
+		MinReductionPercent: 0,
+	},
+	{
 		Name:                "Zstd1",
 		DataBlocks:          block.SimpleCompressionSetting(compression.ZstdLevel1),
 		ValueBlocks:         block.SimpleCompressionSetting(compression.ZstdLevel1),

@@ -504,6 +504,7 @@ type CompressionMetrics struct {
 	Snappy                      CompressionStatsForSetting
 	MinLZ                       CompressionStatsForSetting
 	Zstd                        CompressionStatsForSetting
+	Lz4                         CompressionStatsForSetting
 }
 
 type CompressionStatsForSetting = block.CompressionStatsForSetting
@@ -519,6 +520,8 @@ func (cm *CompressionMetrics) Add(stats *block.CompressionStats) {
 			cm.MinLZ.Add(cs)
 		case compression.Zstd:
 			cm.Zstd.Add(cs)
+		case compression.Lz4:
+			cm.Lz4.Add(cs)
 		}
 	}
 }
@@ -529,6 +532,7 @@ func (cm *CompressionMetrics) MergeWith(o *CompressionMetrics) {
 	cm.Snappy.Add(o.Snappy)
 	cm.MinLZ.Add(o.MinLZ)
 	cm.Zstd.Add(o.Zstd)
+	cm.Lz4.Add(o.Lz4)
 }
 
 // DirectoryContext identifies which WAL directory an operation targets
@@ -1199,6 +1203,7 @@ func (m *Metrics) String() string {
 		makeCompressionInfo("snappy", m.Table.Compression.Snappy, m.BlobFiles.Compression.Snappy),
 		makeCompressionInfo("minlz", m.Table.Compression.MinLZ, m.BlobFiles.Compression.MinLZ),
 		makeCompressionInfo("zstd", m.Table.Compression.Zstd, m.BlobFiles.Compression.Zstd),
+		makeCompressionInfo("lz4", m.Table.Compression.Lz4, m.BlobFiles.Compression.Lz4),
 		{
 			algorithm: "unknown",
 			tables:    humanizeBytesOrEmpty(m.Table.Compression.CompressedBytesWithoutStats),

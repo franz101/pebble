@@ -19,6 +19,7 @@ func TestCompressor(t *testing.T) {
 		compression.SnappySetting,
 		compression.MinLZFastest,
 		compression.ZstdLevel3,
+		compression.Lz4Fastest,
 	}
 
 	src := make([]byte, 1024)

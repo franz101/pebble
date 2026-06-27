@@ -22,6 +22,7 @@ require (
 	github.com/kr/pretty v0.3.1
 	github.com/minio/minlz v1.0.2-0.20260119185444-845e64f85661
 	github.com/olekukonko/tablewriter v0.0.5
+	github.com/pierrec/lz4/v4 v4.1.22
 	github.com/pkg/errors v0.9.1
 	github.com/pmezard/go-difflib v1.0.0
 	github.com/prometheus/client_golang v1.16.0
